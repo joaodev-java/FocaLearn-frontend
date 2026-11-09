@@ -1,0 +1,156 @@
+<div class="desafios-container">
+
+  <!-- Banner superior -->
+  <header class="header-banner">
+    <div class="header-content">
+      <img class="mascote-header" src="assets/images/Mascote_focaAI.png" alt="">
+      <div class="header-text">
+        <h1>Desafios {{ assuntoPesquisado ? '- ' + assuntoPesquisado : '' }}</h1>
+        <button type="button" class="btn-ajuda" (click)="abrirAjuda()"
+            aria-label="Como funcionam os módulos">?</button>
+        <span >AJUDA</span>
+        <p>Complete as fases e evolua no seu ritmo. Cada desafio te aproxima do seu objetivo!</p>
+      </div>
+    </div>
+
+    @if (modulos.length) {
+      <div class="progresso-geral">
+        <div class="progresso-info">
+          <span>
+            <svg class="estrela cheia" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+            Seu progresso
+          </span>
+          <span>{{ respondidasTotal }}/{{ estrelasMax }} fases</span>
+        </div>
+        <div class="barra-fundo" role="progressbar" aria-label="Progresso geral"
+             [attr.aria-valuenow]="percentual" aria-valuemin="0" aria-valuemax="100">
+          <div class="barra-preenchida" [style.width.%]="percentual"></div>
+        </div>
+      </div>
+    }
+  </header>
+
+  @if (carregando) {
+    <p class="status" role="status">Gerando desafios sobre "{{ assuntoPesquisado }}"...</p>
+  }
+  @if (erro) {
+    <div class="status erro" role="alert">
+      <p>{{ erro }}</p>
+      <div class="acoes-erro">
+        <button type="button" class="btn-tentar" (click)="tentarNovamente()" [disabled]="carregando">
+          Tentar novamente
+        </button>
+        <button type="button" class="btn-sec" (click)="escolherOutroAssunto()">
+          Escolher outro assunto
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (!carregando && !erro && !modulos.length) {
+    <div class="status">
+      <p>Você ainda não tem desafios gerados.</p>
+      <div class="acoes-erro">
+        <button type="button" class="btn-tentar" (click)="escolherOutroAssunto()">
+          Escolher um assunto
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Módulos -->
+  @if (!carregando && modulos.length) {
+    <section class="modulos-section" aria-labelledby="modulos-titulo">
+      <h2 id="modulos-titulo">Módulos</h2>
+
+      <ol class="modulos-grid">
+        @for (modulo of modulos; track $index; let i = $index) {
+          <li class="modulo-item" [class.feito]="modulo.status === 'concluido'">
+            <button
+              type="button"
+              class="modulo-card"
+              [class.modulo-ativo]="modulo.status === 'ativo'"
+              [class.modulo-concluido]="modulo.status === 'concluido'"
+              [class.modulo-bloqueado]="modulo.status === 'bloqueado'"
+              [disabled]="modulo.status === 'bloqueado'"
+              [attr.aria-current]="modulo.status === 'ativo' ? 'step' : null"
+              (click)="avancarParaModulo(modulo)">
+
+              @if (modulo.status === 'concluido') {
+                <span class="selo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </span>
+              }
+              @if (modulo.status === 'bloqueado') {
+                <span class="selo cadeado" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                </span>
+              }
+
+              <span class="modulo-imagem">
+                <img [src]="modulo.imagemUrl" alt="">
+              </span>
+
+              <span class="modulo-info">
+                <span class="modulo-numero">Módulo {{ i + 1 }}</span>
+                <strong class="modulo-titulo">{{ modulo.titulo }}</strong>
+                @if (modulo.descricao) {
+                  <span class="modulo-descricao">{{ modulo.descricao }}</span>
+                }
+
+                <span class="estrelas" aria-hidden="true">
+                  @for (n of faixa(modulo.maxEstrelas); track n) {
+                    <svg class="estrela" [class.cheia]="n <= modulo.estrelas" viewBox="0 0 24 24">
+                      <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/>
+                    </svg>
+                  }
+                </span>
+                <span class="sr-only">{{ modulo.estrelas }} de {{ modulo.maxEstrelas }} fases acertadas</span>
+                <span class="modulo-fases">{{ modulo.respondidas }}/{{ modulo.maxEstrelas }} fases</span>
+
+                @if (modulo.status === 'ativo') {
+                  <span class="modulo-acao">{{ modulo.respondidas ? 'Continuar' : 'Começar' }}</span>
+                } @else if (modulo.status === 'concluido') {
+                  <span class="modulo-acao secundaria">Revisar</span>
+                } @else {
+                  <span class="dica-bloqueio">Conclua o Módulo {{ i }} para liberar</span>
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <!-- Banner inferior -->
+    <footer class="footer-banner">
+      <div class="footer-text">
+        <img class="mascote-footer" src="assets/images/Mascote_focaAI.png" alt="">
+        <p>{{ mensagem }}</p>
+      </div>
+
+      <div class="footer-progresso">
+        <span>Módulos concluídos</span>
+        <div class="barra-fundo" role="progressbar" aria-label="Módulos concluídos"
+             [attr.aria-valuenow]="modulosConcluidos" aria-valuemin="0" [attr.aria-valuemax]="modulos.length">
+          <div class="barra-preenchida" [style.width.%]="(modulosConcluidos / modulos.length) * 100"></div>
+        </div>
+        <span class="contador">{{ modulosConcluidos }}/{{ modulos.length }}</span>
+      </div>
+
+      @if (proximoModulo; as prox) {
+        <button type="button" class="btn-proxima" (click)="avancarParaModulo(prox)">
+          <svg class="estrela cheia" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+          <span class="btn-text">
+            <small>Próximo módulo</small>
+            <strong>Módulo {{ numeroProximo }}</strong>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </button>
+      } @else {
+        <p class="trilha-completa">Trilha concluída. Parabéns!</p>
+      }
+    </footer>
+  }
+
+</div>

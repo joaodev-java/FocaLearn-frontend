@@ -1,0 +1,128 @@
+@if (assunto(); as a) {
+  <section class="universo">
+    <nav class="painel universos" aria-label="Meus universos">
+      <p class="titulo-painel">Meus universos</p>
+      @for (u of todos(); track u.id) {
+        <button
+          type="button"
+          class="linha"
+          [class.ativo]="u.id === a.id"
+          (click)="trocar(u.id)"
+        >
+          <span class="topo"><span>{{ u.titulo }}</span></span>
+        </button>
+      }
+    </nav>
+    <svg
+      class="mapa"
+      viewBox="0 0 1280 760"
+      preserveAspectRatio="xMidYMid meet"
+      role="group"
+      [attr.aria-label]="'Sistema solar de ' + a.titulo"
+    >
+    
+      <defs>
+        <radialGradient id="sol" cx=".35" cy=".35" r=".8">
+          <stop offset="0" stop-color="#fff3c4" />
+          <stop offset=".6" stop-color="#ffb454" />
+          <stop offset="1" stop-color="#e0742a" />
+        </radialGradient>
+        <radialGradient id="planeta" cx=".35" cy=".35" r=".8">
+          <stop offset="0" stop-color="#b6d2ff" />
+          <stop offset=".55" stop-color="#4f8cff" />
+          <stop offset="1" stop-color="#2a4fd6" />
+        </radialGradient>
+        <filter id="brilho" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+      </defs>
+
+      @for (e of estrelas; track $index) {
+        <circle [attr.cx]="e[0]" [attr.cy]="e[1]" [attr.r]="e[2]" fill="#cfd8ff" />
+      }
+
+      @for (o of orbitas; track $index) {
+        <ellipse cx="640" cy="400" [attr.rx]="o.rx" [attr.ry]="o.ry" class="orbita" />
+      }
+
+      <circle cx="640" cy="400" r="62" fill="#ffb454" opacity=".28" filter="url(#brilho)" />
+      <circle cx="640" cy="400" r="26" fill="url(#sol)" />
+      <text x="640" y="404" text-anchor="middle" class="texto-sol">Você</text>
+
+      @for (p of planetas(); track p.id) {
+        <g
+          class="planeta"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="p.rotulo"
+          (click)="abrir(p.sub)"
+          (keydown.enter)="abrir(p.sub)"
+        >
+          <circle class="anel" [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.r + 10" />
+
+          @if (p.explorado) {
+            <circle
+              [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.r + 12"
+              fill="#4f8cff" filter="url(#brilho)"
+              [attr.opacity]="0.15 + p.taxa * 0.35"
+            />
+            <circle
+              [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.r"
+              fill="url(#planeta)"
+              [attr.opacity]="0.45 + p.taxa * 0.55"
+            />
+          } @else {
+            <circle
+              class="corpo-novo"
+              [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="p.r"
+              [class.destaque]="p.proximo"
+            />
+          }
+
+          <text class="legenda" [attr.x]="p.x" [attr.y]="p.y + p.r + 18">{{ p.legenda }}</text>
+
+          @if (p.proximo) {
+            <rect class="tag" [attr.x]="p.x - 58" [attr.y]="p.y - p.r - 36" width="116" height="26" rx="13" />
+            <text class="tag-texto" [attr.x]="p.x" [attr.y]="p.y - p.r - 19">Próxima missão</text>
+          }
+        </g>
+      }
+    </svg>
+
+    <aside class="painel resumo">
+      <p class="kicker">Universo do conhecimento</p>
+      <h1>{{ a.titulo }}</h1>
+      <div class="grade">
+        <div class="stat"><b>{{ resumo().planetas }}</b><span>Planetas</span></div>
+        <div class="stat"><b>{{ resumo().explorados }}</b><span>Explorados</span></div>
+        <div class="stat"><b>{{ resumo().acerto }}%</b><span>Acerto médio</span></div>
+        <div class="stat"><b>{{ resumo().pendentes }}</b><span>Pendentes</span></div>
+      </div>
+    </aside>
+
+    <nav class="painel navegar" aria-label="Subtópicos">
+      <p class="titulo-painel">Navegar no universo</p>
+      @for (s of a.subtopicos; track s.id) {
+        <button type="button" class="linha" (click)="abrir(s)">
+          <span class="topo">
+            <span>{{ s.titulo }}</span>
+            <span class="valor">{{ explorado(s) ? pct(s) + '%' : 'Novo' }}</span>
+          </span>
+          <span class="barra"><i [style.width.%]="explorado(s) ? pct(s) : 0"></i></span>
+        </button>
+      }
+    </nav>
+
+    <div class="painel missao">
+      @if (proximo(); as prox) {
+        <div>
+          <div class="kicker">Próxima missão</div>
+          <div class="missao-nome">{{ prox.titulo }}</div>
+        </div>
+        <button type="button" class="cta" (click)="abrir(prox)">Explorar planeta</button>
+      } @else {
+        <div class="missao-nome">Você explorou todos os planetas deste sistema</div>
+      }
+    </div>
+  </section>
+}

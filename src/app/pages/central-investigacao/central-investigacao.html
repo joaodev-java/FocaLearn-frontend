@@ -1,0 +1,195 @@
+<section class="investigation-card" aria-labelledby="case-title">
+  <div class="case-header">
+    <div class="topo-caso">
+      <span class="selo-tipo">Central de Investigação</span>
+      <span class="selo-nivel" [attr.data-nivel]="atual.dificuldade">{{ nivel }}</span>
+    </div>
+    <h1 id="case-title">{{ atual.titulo }}</h1>
+
+    <div class="symptom-panel">
+      <div class="symptom-icon" aria-hidden="true">!</div>
+      <div>
+        <span class="section-label">SINTOMA REPORTADO</span>
+        <p>{{ atual.pergunta || atual.enunciado }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="investigation-grid">
+    <section class="evidence-column" aria-labelledby="evidence-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="evidence-title">Pistas</h2>
+          <p>Investigue os registros antes de decidir.</p>
+        </div>
+        <span class="counter">{{ totalPistasAbertas }} de {{ pistas.length }}</span>
+      </div>
+
+      <div class="evidence-progress" role="progressbar" aria-label="Pistas abertas"
+           [attr.aria-valuenow]="totalPistasAbertas" [attr.aria-valuemin]="0" [attr.aria-valuemax]="pistas.length">
+        <span [style.width.%]="pistas.length ? totalPistasAbertas / pistas.length * 100 : 0"></span>
+      </div>
+
+      <p class="evidence-caption">Pistas abertas: {{ totalPistasAbertas }} de {{ pistas.length }}</p>
+
+      <div class="evidence-list">
+        @for (pista of pistas; track pista.id) {
+          <article class="evidence-item" [class.evidence-open]="pistaAberta(pista.id)">
+            <button type="button" class="evidence-toggle"
+                    [disabled]="fase !== 'pergunta'"
+                    [attr.aria-expanded]="pistaAberta(pista.id)"
+                    [attr.aria-controls]="'pista-panel-' + pista.id"
+                    (click)="alternarPista(pista)">
+
+              <span class="file-icon" [ngClass]="pista.tipo" aria-hidden="true">
+                @switch (pista.tipo) {
+                  @case ('log') {
+                    <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
+                  }
+                  @case ('codigo') {
+                    <svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-10-2 12" /></svg>
+                  }
+                  @case ('config') {
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+                      <path d="m19 13 2 1-2 4-2-1-2 2v2H9v-2l-2-2-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-2V3h6v2l2 2 2-1 2 4-2 1z" />
+                    </svg>
+                  }
+                  @default {
+                    <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6" /></svg>
+                  }
+                }
+              </span>
+
+              <span class="evidence-name">{{ pista.nome }}</span>
+              <span class="evidence-state">{{ pistaAberta(pista.id) ? 'Aberta' : 'Fechada' }}</span>
+
+              <svg class="chevron" [class.chevron-open]="pistaAberta(pista.id)" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" />
+              </svg>
+            </button>
+
+            @if (pistaAberta(pista.id)) {
+              <div class="evidence-content" [id]="'pista-panel-' + pista.id">
+                <pre>{{ pista.conteudo }}</pre>
+              </div>
+            }
+
+            @if (fase !== 'pergunta') {
+              <div class="evidence-verdict" [class.verdict-key]="pista.relevante" [class.verdict-decoy]="!pista.relevante">
+                @if (pista.relevante) {
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+                  <span>Pista-chave</span>
+                } @else {
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6m0-6-6 6" /></svg>
+                  <span>Despiste</span>
+                }
+              </div>
+            }
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="suspects-column" aria-labelledby="suspects-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="suspects-title">Suspeitos</h2>
+          <p>Qual hipótese explica o problema?</p>
+        </div>
+      </div>
+
+      <div class="suspect-list" role="radiogroup" aria-label="Selecione a causa do erro">
+        @for (causa of causas; track $index) {
+          <button #suspeito type="button" class="suspect-option"
+                  [id]="'suspeito-' + $index" role="radio"
+                  [attr.aria-checked]="selecionada === $index"
+                  [class.suspect-selected]="selecionada === $index"
+                  [class.suspect-correct]="fase !== 'pergunta' && $index === atual.correta"
+                  [class.suspect-incorrect]="fase !== 'pergunta' && selecionada === $index && !acertou"
+                  [disabled]="fase !== 'pergunta'"
+                  (click)="selecionar($index)"
+                  (keydown)="mover($event, $index)">
+
+            <span class="suspect-letter">{{ letras[$index] }}</span>
+            <span class="suspect-text">{{ causa }}</span>
+
+            <span class="suspect-indicator" aria-hidden="true">
+              @if (fase !== 'pergunta' && $index === atual.correta) {
+                <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+              } @else if (fase !== 'pergunta' && selecionada === $index && !acertou) {
+                <svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17" /></svg>
+              } @else if (selecionada === $index) {
+                <span class="radio-dot"></span>
+              }
+            </span>
+          </button>
+        }
+      </div>
+
+      @if (fase === 'pergunta') {
+        <div class="decision-hint">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></svg>
+          <span>Analise as evidências. Sua decisão encerrará a investigação.</span>
+        </div>
+      }
+
+      @if (fase === 'feedback') {
+        <section class="result-panel" [class.result-success]="acertou" [class.result-error]="!acertou"
+                 aria-live="polite" aria-atomic="true">
+          <div class="result-heading">
+            <span class="result-icon" aria-hidden="true">
+              @if (acertou) {
+                <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+              } @else {
+                <svg viewBox="0 0 24 24"><path d="M12 8v5m0 4h.01" /><circle cx="12" cy="12" r="9" /></svg>
+              }
+            </span>
+            <div>
+              <h3>{{ acertou ? 'Caso solucionado' : 'Hipótese incorreta' }}</h3>
+              <p>{{ acertou ? 'Você identificou a causa do incidente.' : 'A investigação revelou outra causa.' }}</p>
+            </div>
+          </div>
+
+          <div class="result-divider"></div>
+
+          <span class="section-label">CAUSA CONFIRMADA</span>
+          <p class="correct-cause">{{ causaCorreta }}</p>
+
+          <span class="section-label explanation-label">ANÁLISE TÉCNICA</span>
+          <p class="explanation">{{ atual.explicacao }}</p>
+
+          <div class="score-block">
+            <div class="stars" [attr.aria-label]="estrelas + ' de 3 estrelas'">
+              @for (estrela of [1, 2, 3]; track estrela) {
+                <svg viewBox="0 0 24 24" [class.star-earned]="estrela <= estrelas" [class.star-empty]="estrela > estrelas" aria-hidden="true">
+                  <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
+                </svg>
+              }
+              <span>{{ estrelas }}/3</span>
+            </div>
+            <p class="score-message">
+              @if (acertou) { {{ mensagemPontuacao }} } @else { Revise as pistas-chave para aprimorar sua investigação. }
+            </p>
+          </div>
+        </section>
+      }
+
+      <button type="button" class="primary-button"
+              [disabled]="fase === 'pergunta' && selecionada === null"
+              (click)="fase === 'feedback' ? proximoCaso() : confirmar()">
+        @if (fase === 'feedback') {
+          {{ ultimo ? 'Ver resultado' : 'Próximo desafio' }}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        } @else {
+          Fechar o caso
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+        }
+      </button>
+
+      @if (fase === 'pergunta') {
+        <p class="decision-footer">A decisão não poderá ser alterada.</p>
+      }
+    </section>
+  </div>
+</section>

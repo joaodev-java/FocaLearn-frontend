@@ -1,0 +1,60 @@
+<section class="cartao">
+  <h1>{{ atual.titulo }}</h1>
+  <p class="enunciado">{{ enunciado }}</p>
+
+  <h2>Sua solução</h2>
+  <ol class="codigo" aria-label="Sua solução">
+    @for (l of montadas; track l.id; let i = $index) {
+      <li>
+        <button
+          type="button"
+          class="linha"
+          [class.certa]="fase === 'feedback' && certas[i]"
+          [class.errada]="fase === 'feedback' && !certas[i]"
+          [disabled]="fase !== 'pergunta'"
+          (click)="remover(l)"
+        >{{ l.texto }}</button>
+      </li>
+    } @empty {
+      <li class="vazio">Toque nas linhas abaixo, na ordem certa.</li>
+    }
+  </ol>
+
+  @if (fase === 'pergunta') {
+    <h2>Linhas disponíveis</h2>
+    <div class="codigo">
+      @for (l of disponiveis; track l.id) {
+        <button type="button" class="linha" (click)="adicionar(l)">{{ l.texto }}</button>
+      }
+    </div>
+
+    @if (dicaAberta) {
+      <p class="dica"><strong>Dica:</strong> {{ atual.dica }}</p>
+    }
+
+    <div class="acoes">
+      <button type="button" class="sec" (click)="pedirDica()" [disabled]="dicaAberta">Pedir dica</button>
+      <button type="button" class="sec" (click)="limpar()" [disabled]="montadas.length === 0">Limpar</button>
+      <button type="button" class="cta" (click)="confirmar()" [disabled]="!todasUsadas">Verificar</button>
+    </div>
+  }
+
+  <div aria-live="polite">
+    @if (fase === 'feedback') {
+      <div class="feedback" [class.ok]="acertou">
+        <strong>{{ acertou ? 'Correto!' : 'Ainda não.' }}</strong>
+        <p>{{ atual.explicacao }}</p>
+        @if (!acertou) {
+          <p class="mudo">Ordem correta:</p>
+          <pre class="gabarito">{{ gabarito }}</pre>
+        }
+        <p class="mudo">Exemplo: {{ atual.exemplo }}</p>
+        <button type="button" class="cta" (click)="proximo()">
+          {{ ultimo ? 'Ver resultado' : 'Próximo desafio' }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <p class="foca">{{ mensagemFoca }}</p>
+</section>

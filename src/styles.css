@@ -1,1 +1,68 @@
-/* You can add global styles to this file, and also import other style files */
+/* Identidade visual global - Variáveis Padrão (Dark Mode / Dashboard) */
+:root {
+  --bg: #080F1F;
+  --nav: #091831;
+  --surface: #131c31;
+  --surface-2: #1e293b;
+  --text: #F1F5FC;
+  --text-muted: #9BAFCB;
+  --accent: #3B82F6;
+  --accent-hover: #60A5FA;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+/* Tema Claro específico para a Home (Caso queira a Home clara e o painel escuro) */
+.home-theme {
+  --bg: #F7F9FD;
+  --nav: #F7F9FD;
+  --surface: #FFFFFF;
+  --surface-2: #EFF6FF;
+  --text: #14213D;
+  --text-muted: #64748B;
+  --accent: #1677FF;
+  --accent-hover: #358BFF;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+
+
+}
+/* Botão de ajuda no canto superior direito da tela de desafios */
+.btn-ajuda {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: 1px solid #1c2a4a;
+  border-radius: 50%;
+  color: #9fb0cf;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-ajuda:hover { border-color: #2f7bff; color: #f2f5fb; }
+.btn-ajuda:focus-visible { outline: 2px solid #2f7bff; outline-offset: 3px; }

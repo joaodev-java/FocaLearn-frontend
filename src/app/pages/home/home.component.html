@@ -1,0 +1,66 @@
+<header class="topo">
+  <span class="logo">Foca<b>Learn</b></span>
+  <button type="button" class="topo-cta" (click)="campo.focus()">
+    {{ existente ? 'Continuar' : 'Começar' }}
+  </button>
+</header>
+
+<main class="entrada">
+  <section class="hero" aria-labelledby="titulo">
+    <div class="home-theme">
+      <h1 id="titulo">Domine qualquer assunto de forma inteligente.</h1>
+      <p class="sub">
+        Seja programação, matématica ou qualquer assunto, o FocaLearn organiza sua rotina e gera
+        conteúdos sob medida para potencializar seus estudos.
+      </p>
+
+      <form class="form" (submit)="$event.preventDefault(); entrar(campo.value)" novalidate>
+        <label for="nome">
+          {{ existente ? 'Bem-vindo de volta. Continuar como:' : 'Como quer ser chamado?' }}
+        </label>
+        <div class="linha">
+          <input
+            id="nome" #campo type="text" maxlength="20" autocomplete="nickname"
+            class = "input-cta"
+            [value]="existente || sugestao"
+            (focus)="$any($event.target).select()"
+            [attr.aria-invalid]="erro ? 'true' : null"
+            [attr.aria-describedby]="erro ? 'ajuda erro' : 'ajuda'" />
+          <button type="submit" class="cta">{{ existente ? 'Continuar' : 'Começar' }}</button>
+        </div>
+        <p id="ajuda" class="ajuda">Prefira um apelido ou só o primeiro nome. Ele aparece no ranking.</p>
+        @if (erro) { <p id="erro" class="erro" role="alert">{{ erro }}</p> }
+        @if (existente) {
+          <button type="button" class="link" (click)="trocarNome()">Usar outro nome</button>
+        }
+      </form>
+
+      <p class="nota">Sem senha e sem cadastro. Seu progresso fica salvo neste navegador.</p>
+    </div>
+
+    <div class="arte">
+      <img
+        src="assets/images/Mascote_focaAI.png" width="480" height="480" decoding="async"
+        alt="Foca com capelo e óculos estudando em um notebook" />
+    </div>
+  </section>
+
+  <section class="como" aria-labelledby="como-titulo">
+    <h2 id="como-titulo">Como funciona</h2>
+    <ol class="passos">
+      <li>
+        <h3>Diga o que quer aprender</h3>
+        <p>Escreva um assunto, de Java a Cálculo.</p>
+      </li>
+      <li>
+        <h3>Receba um plano sob medida</h3>
+        <p>O FocaLearn monta trilhas, exercícios e desafios no seu ritmo.</p>
+      </li>
+      <li>
+        <h3>Acompanhe sua evolução</h3>
+        <p>Veja seu universo de conhecimento crescer a cada estudo.</p>
+      </li>
+    </ol>
+  </section>
+</main>
+

@@ -1,0 +1,63 @@
+<div class="app-layout-container">
+  <aside class="sidebar" [class.collapsed]="sidebar.collapsed()">
+    <div class="logo-area">
+      <img src="assets/images/Mascote_focaAI (2).png" alt="" class="logo-icon">
+      <h2 class="logo-name">Foca<b>Learn</b></h2>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Menu principal">
+      <div class="nav-section">
+        <p class="nav-title">Menu principal</p>
+
+        <a routerLink="/app/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-link"
+          (click)="navegarInicio()"           [attr.title]="sidebar.collapsed() ? 'Visão geral' : null">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+          </svg>
+          <span class="nav-label">Visão geral</span>
+        </a>
+
+        <a routerLink="/app/universo" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-link"
+           [attr.title]="sidebar.collapsed() ? 'Universo de conhecimento' : null" (click)="testarUniverso()" >
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.6"/><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-30 12 12)"/>
+          </svg>
+          <span class="nav-label">Universo<span class="extra" > de conhecimento</span></span>
+        </a>
+
+        <a routerLink="/app/progresso" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-link"
+           [attr.title]="sidebar.collapsed() ? 'Progresso' : null">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>
+          </svg>
+          <span class="nav-label">Progresso</span>
+        </a>
+
+        <a routerLink="/app/desafios" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-link"
+           [attr.title]="sidebar.collapsed() ? 'Desafios' : null">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>
+          </svg>
+          <span class="nav-label">Desafios</span>
+        </a>
+      </div>
+
+      
+    </nav>
+
+    <button
+      type="button"
+      class="toggle-btn"
+      (click)="sidebar.toggle()"
+      [attr.aria-expanded]="!sidebar.collapsed()"
+      [attr.aria-label]="sidebar.collapsed() ? 'Expandir menu' : 'Recolher menu'">
+      <svg class="nav-icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      <span class="nav-label">Recolher menu</span>
+    </button>
+  </aside>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

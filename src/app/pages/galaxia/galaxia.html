@@ -1,0 +1,64 @@
+<div class="tela">
+  <section class="mapa">
+    @if (sistemas().length === 0) {
+      <div class="vazio">
+        <h2>Seu universo ainda está vazio</h2>
+        <p>Complete uma sessão de desafios para criar seu primeiro sistema solar.</p>
+        <button type="button" class="cta" (click)="irParaDesafios()">Ir para os desafios</button>
+      </div>
+    } @else {
+      <svg viewBox="0 0 600 520" role="group" aria-label="Seus assuntos, um sistema solar para cada um">
+        <g fill="#cfd8ff">
+          <circle cx="40" cy="60" r="1.2" /><circle cx="560" cy="40" r="1.4" /><circle cx="330" cy="40" r="1" />
+          <circle cx="60" cy="470" r="1.2" /><circle cx="360" cy="480" r="1.4" /><circle cx="580" cy="260" r="1" />
+        </g>
+        @for (s of sistemas(); track s.chave) {
+          <g class="sistema" [class.sel]="escopo() === s.chave" tabindex="0" role="button"
+             [attr.aria-label]="s.rotulo" [attr.aria-pressed]="escopo() === s.chave"
+             (click)="escolher(s.chave)" (keydown.enter)="escolher(s.chave)">
+            <ellipse class="orbita" [attr.cx]="s.x" [attr.cy]="s.y" [attr.rx]="s.rx" [attr.ry]="s.ry" />
+            <circle [attr.cx]="s.x" [attr.cy]="s.y" [attr.r]="s.sol * 2" fill="#ffb454" opacity=".22" />
+            <circle [attr.cx]="s.x" [attr.cy]="s.y" [attr.r]="s.sol" fill="#ffb454" />
+            <circle [attr.cx]="s.px" [attr.cy]="s.py" r="6" fill="#3b82f6" />
+            <text [attr.x]="s.x" [attr.y]="s.y + s.ry + 22" text-anchor="middle">{{ s.nome }} · {{ s.pontos }}</text>
+          </g>
+        }
+      </svg>
+    }
+  </section>
+
+  <section class="painel" aria-labelledby="titulo-rank">
+    <h2 id="titulo-rank">Ranking</h2>
+    <p class="m">Melhor sessão de cada pessoa</p>
+
+    <div class="chips" role="group" aria-label="Escopo do ranking">
+      <button type="button" class="chip" [class.on]="escopo() === 'geral'" (click)="escolher('geral')">Geral</button>
+      @for (a of assuntos(); track a.chave) {
+        <button type="button" class="chip" [class.on]="escopo() === a.chave" (click)="escolher(a.chave)">{{ a.nome }}</button>
+      }
+    </div>
+
+    <ol class="lista" [attr.aria-label]="'Ranking: ' + nomeEscopo()">
+      @for (l of linhas(); track l.apelido) {
+        <li class="linha" [class.voce]="l.voce">
+          <span class="pos" [class.ouro]="l.posicao === 1">{{ l.posicao }}</span>
+          <div class="quem">
+            <span>{{ l.apelido }}</span>
+            <span>{{ l.apelido }}@if (l.voce) { <span class="m"> (você)</span> }</span>
+            <span class="m">{{ formatarTempo(l.tempoSeg) }}
+              @if (l.semErros) { · <span class="selo">Sem erros</span> }
+            </span>
+          </div>
+          <span class="pts">{{ l.pontos }}</span>
+        </li>
+      } @empty {
+        <li class="m">Ninguém pontuou neste assunto ainda.</li>
+      }
+    </ol>
+
+    @if (escopo() !== 'geral') {
+      <button type="button" class="sec" (click)="abrir()">Abrir sistema de {{ nomeEscopo() }}</button>
+    }
+    <p class="m legenda">Pontos: precisão 70 · velocidade 20 · sem erros 10</p>
+  </section>
+</div>
