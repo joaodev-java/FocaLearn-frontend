@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "focaAI_gui": {
+    "FocaLearn": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -72,10 +72,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "focaAI_gui:build:production"
+              "buildTarget": "FocaLearn:build:production"
             },
             "development": {
-              "buildTarget": "focaAI_gui:build:development"
+              "buildTarget": "FocaLearn:build:development"
             }
           },
           "defaultConfiguration": "development"

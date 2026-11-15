@@ -169,6 +169,18 @@
   transition: transform 0.25s ease;
 }
 
+/* Música (rodapé da sidebar) */
+.rodape-musica {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 12px;
+  color: var(--sb-muted);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 /* Desktop: recolhida */
 @media (min-width: 761px) {
   .sidebar.collapsed {
@@ -202,6 +214,11 @@
 
   .sidebar.collapsed .toggle-btn .chevron {
     transform: rotate(180deg);
+  }
+
+  .sidebar.collapsed .rodape-musica {
+    justify-content: center;
+    padding: 4px 0;
   }
 }
 
@@ -237,6 +254,15 @@
     display: contents;
   }
 
+  .rodape-musica {
+    flex-shrink: 0;
+    padding: 0 4px;
+  }
+
+  .rodape-musica .nav-label {
+    display: none;
+  }
+
   .nav-link {
     flex: 1;
     flex-direction: column;
@@ -265,4 +291,104 @@
   .toggle-btn .chevron {
     transition: none;
   }
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-box {
+  background: #111827; /* Tom escuro elegante (consistente com painéis dark) */
+  color: #f9fafb; /* Texto claro */
+  width: 90%;
+  max-width: 400px;
+  border-radius: 14px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1); /* Borda sutil de destaque */
+  overflow: hidden;
+  animation: scaleUp 0.2s ease-out;
+}
+
+.modal-box .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.modal-box .modal-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.modal-box .modal-header .close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #9ca3af;
+  padding: 0;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.modal-box .modal-header .close-btn:hover {
+  color: #ffffff;
+}
+
+.modal-box .modal-body {
+  padding: 24px 20px;
+  color: #d1d5db; /* Texto secundário suave */
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.modal-box .modal-footer {
+  padding: 14px 20px;
+  background-color: rgba(0, 0, 0, 0.2);
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.modal-box .modal-footer .btn-primary {
+  background-color: #2563eb; /* Mantém o azul de destaque dos seus botões */
+  color: white;
+  border: none;
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.modal-box .modal-footer .btn-primary:hover {
+  background-color: #1d4ed8;
+}
+
+.modal-box .modal-footer .btn-primary:active {
+  transform: scale(0.98);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleUp {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }

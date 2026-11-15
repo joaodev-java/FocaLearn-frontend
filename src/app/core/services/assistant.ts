@@ -112,8 +112,13 @@ export class Assistant {
   private readonly urlComplete =
     'http://localhost:8080/assistant/desafios/complete';
 
-  private readonly urlDesafios =
+  private readonly urlDesafiosRender =
     'https://focalearn-backend.onrender.com/assistant/desafios';
+
+
+  private readonly urlDesafiosLocal =
+    'http://localhost:8080/assistant/desafios';
+  
 
   private cache = new Map<string, Observable<DesafiosResposta>>();
 
@@ -201,7 +206,7 @@ export class Assistant {
       .set('assunto', assunto);
 
     return this.http
-      .post<DesafiosResposta>(this.urlDesafios, body)
+      .post<DesafiosResposta>(this.urlDesafiosLocal, body)
       .pipe(
         timeout(90000),
 
@@ -236,7 +241,7 @@ export class Assistant {
       .set('message', message);
 
     return this.http
-      .post<RespostaDto>(this.urlDesafios, body)
+      .post<RespostaDto>(this.urlDesafiosLocal, body)
       .pipe(
         timeout(90000),
         map(r => r.resposta)

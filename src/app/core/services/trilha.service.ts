@@ -77,7 +77,7 @@ export class TrilhaService {
   
 
   carregarDaApi(): Observable<Trilha | null> {
-  return this.http.get<any[]>('https://focalearn-backend.onrender.com/trilha').pipe(
+  return this.http.get<any[]>('https://localhost:4200/trilha').pipe(
     map((lista) => {
       const item = lista[0];
       const jaExiste = this.trilhas().some((t) => t.titulo === item.titulo);
