@@ -13,8 +13,7 @@ import {
 
 import { motivoInvalido, normalizar } from '../models/desafio-util';
 import { Trilha, TrilhaService } from './trilha.service';
-
-
+import { environment } from '../../../environments/environment';
 
 interface RespostaDto {
   resposta: string;
@@ -113,7 +112,7 @@ export class Assistant {
     'http://localhost:8080/assistant/desafios/complete';
 
   private readonly urlDesafiosRender =
-    '${environment.apiUrl}/assistant/desafios';
+    `${environment.apiUrl}/assistant/desafios`;
 
 
   private readonly urlDesafiosLocal =

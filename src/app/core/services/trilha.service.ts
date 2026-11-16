@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Desafio } from './assistant';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export type StatusModulo = 'ativo' | 'concluido' | 'bloqueado';
 
@@ -77,7 +78,7 @@ export class TrilhaService {
   
 
   carregarDaApi(): Observable<Trilha | null> {
-  return this.http.get<any[]>('https://localhost:4200/trilha').pipe(
+  return this.http.get<any[]>(`${environment.apiUrl}/trilha`).pipe(
     map((lista) => {
       const item = lista[0];
       const jaExiste = this.trilhas().some((t) => t.titulo === item.titulo);
