@@ -1,0 +1,51 @@
+<header class="navbar">
+  <a class="logo-text" routerLink="/" title="Voltar ao início para trocar o nome">Foca<strong>Learn</strong></a>
+  <span class="ola">Olá, {{ nick() }}</span>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Domine qualquer assunto de forma inteligente.</h1>
+      <p>
+        Seja programação, matemática ou qualquer outro assunto, o FocaAI organiza sua rotina e gera conteúdos
+        sob medida para potencializar seus estudos.
+      </p>
+
+      <form class="busca" (submit)="$event.preventDefault(); buscar(campo.value)">
+        <input #campo type="text" placeholder="O que você quer aprender hoje?" aria-label="Assunto para aprender" />
+        <button type="submit" class="btn-primary">Começar</button>
+      </form>
+      @if (aviso) { <p class="aviso" role="alert">{{ aviso }}</p> }
+
+      <div class="atalhos" role="group" aria-label="Sugestões de assunto">
+        @for (a of atalhos; track a) {
+          <button type="button" class="chip" (click)="buscar(a)">{{ a }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="hero-image">
+      <img src="assets/images/Mascote_focaAI.png" alt="Mascote FocaAI estudando no notebook" />
+    </div>
+  </section>
+
+  <app-universo-faixa />
+
+  <section class="features">
+    <h2>Por que estudar com o FocaLearn?</h2>
+    <div class="features-grid">
+      @for (feature of features; track feature.title; let i = $index) {
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">{{ i + 1 }}</div>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.description }}</p>
+        </div>
+      }
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 FocaAI. Todos os direitos reservados.</p>
+</footer>

@@ -1,0 +1,19 @@
+<dialog #dlg class="dica" aria-labelledby="dica-titulo" (cancel)="aoCancelar($event)">
+  @if (dica(); as d) {
+    <h2 id="dica-titulo">{{ d.titulo }}</h2>
+
+    <ol class="passos">
+      @for (passo of d.passos; track passo) {
+        <li>{{ passo }}</li>
+      }
+    </ol>
+
+    <div class="rodape">
+      <label class="nao-mostrar">
+        <input type="checkbox" (change)="marcar($event)">
+        Não mostrar mais dicas
+      </label>
+      <button type="button" class="btn-entendi" autofocus (click)="fechar()">Entendi</button>
+    </div>
+  }
+</dialog>

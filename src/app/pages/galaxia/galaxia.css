@@ -1,0 +1,42 @@
+:host { display: block; color: #e6ebff; color-scheme: dark; }
+.tela { display: flex; gap: 16px; align-items: flex-start; }
+.mapa { flex: 1; min-width: 0; background: #070b18; border: 1px solid #1e293b; border-radius: 20px; overflow: hidden; }
+svg { display: block; width: 100%; height: auto; }
+
+.sistema { cursor: pointer; outline: none; }
+.orbita { fill: none; stroke: #26305c; }
+.sistema:hover .orbita, .sistema.sel .orbita { stroke: #3b82f6; }
+.sistema:focus-visible .orbita { stroke: #fff; stroke-width: 2; }
+.sistema text { font-size: 13px; fill: #cbd5e1; }
+.sistema.sel text { fill: #fff; font-weight: 700; }
+
+.vazio { padding: 48px 24px; text-align: center; }
+.vazio h2 { margin: 0 0 8px; font-size: 20px; }
+
+.painel { width: 320px; flex: none; box-sizing: border-box; padding: 20px; background: #0f172a; border: 1px solid #1e293b; border-radius: 20px; }
+h2 { margin: 0 0 4px; font-size: 18px; }
+.m { margin: 0; color: #94a3b8; font-size: 13px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.chip { min-height: 36px; padding: 0 14px; border: 1px solid #26305c; border-radius: 999px; background: none; color: #94a3b8; font-size: 14px; cursor: pointer; }
+.chip.on { background: #14275a; border-color: #3b82f6; color: #e6ebff; }
+.chip:focus-visible, .cta:focus-visible, .sec:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.lista { list-style: none; margin: 0; padding: 0; }
+.linha { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-top: 1px solid #1e293b; border-radius: 8px; }
+.linha.voce { background: #14275a; border-color: transparent; }
+.pos { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: #1e293b; font-size: 13px; font-weight: 700; }
+.pos.ouro { background: #ffb454; color: #3b1d05; }
+.quem { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.selo { padding: 1px 8px; border-radius: 999px; background: #0f2a1d; color: #86efac; font-size: 12px; }
+.pts { font-size: 18px; font-weight: 700; }
+
+.cta, .sec { min-height: 44px; padding: 0 20px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.cta { border: 0; background: #3b82f6; color: #0b1120; }
+.sec { width: 100%; margin-top: 14px; border: 1px solid #26305c; background: none; color: #e6ebff; }
+.legenda { margin-top: 14px; }
+
+@media (max-width: 900px) {
+  .tela { flex-direction: column; }
+  .painel { width: 100%; }
+}
