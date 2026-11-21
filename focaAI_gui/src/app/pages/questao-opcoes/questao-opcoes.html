@@ -1,0 +1,47 @@
+<section class="cartao">
+  <h1>{{ d.titulo }}</h1>
+  <p class="enunciado">{{ d.pergunta }}</p>
+
+  @if (d.codigo) {
+    <pre class="codigo">{{ ehAutocomplete ? codigoMostrado : d.codigo }}</pre>
+  }
+
+  <div class="opcoes" role="radiogroup" aria-label="Opções">
+    @for (o of opcoes; track $index) {
+      <button
+        type="button"
+        class="opcao"
+        role="radio"
+        [attr.aria-checked]="selecionada === $index"
+        [class.sel]="selecionada === $index && !verificado"
+        [class.certa]="verificado && o.correta"
+        [class.errada]="verificado && selecionada === $index && !o.correta"
+        [disabled]="verificado"
+        (click)="selecionar($index)"
+      >
+        <span class="letra">{{ letras[$index] }}</span>{{ o.texto }}
+      </button>
+    }
+  </div>
+
+  @if (dicaAberta && d.dica) { <p class="dica"><strong>Dica:</strong> {{ d.dica }}</p> }
+  @if (aviso) { <p class="aviso-erro">{{ aviso }}</p> }
+
+  <div aria-live="polite">
+    @if (verificado) {
+      <div class="feedback" [class.ok]="acertou">
+        <strong>{{ acertou ? 'Correto!' : 'Não foi dessa vez.' }}</strong>
+        <p>{{ d.explicacao }}</p>
+        @if (d.exemplo) { <p class="mudo">Exemplo: {{ d.exemplo }}</p> }
+        <button type="button" class="cta" (click)="continuar()">Continuar</button>
+      </div>
+    } @else {
+      <div class="acoes">
+        @if (d.dica) {
+          <button type="button" class="sec" (click)="dicaAberta = true" [disabled]="dicaAberta">Pedir dica</button>
+        }
+        <button type="button" class="cta" (click)="verificar()">Verificar</button>
+      </div>
+    }
+  </div>
+</section>

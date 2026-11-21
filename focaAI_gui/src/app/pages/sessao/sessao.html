@@ -1,0 +1,82 @@
+<div class="tela">
+  <header class="topo">
+    <button type="button" class="voltar" (click)="sair()" aria-label="Sair dos desafios">←</button>
+    <button type="button" class="btn-ajuda" (click)="abrirAjuda()"
+            aria-label="Como jogar este desafio">?</button>
+    <div class="titulos">
+      <strong>{{ trilha || 'Desafios' }}</strong>
+      @if (desafios.length && !fim) {
+        <span>Desafio {{ indice + 1 }} de {{ total }}</span>
+      }
+    </div>
+    @if (desafios.length && !fim) {
+      <span class="nivel">{{ rotuloNivel[atual.dificuldade] }}</span>
+    }
+    @if (desafios.length && !fim) {
+  <button type="button" class="tempo" (click)="alternarTempo()"
+          [attr.aria-pressed]="mostrarTempo"
+          aria-label="Mostrar ou ocultar o cronômetro">
+    @if (mostrarTempo) {
+      <span aria-hidden="true">{{ tempoFormatado }}</span>
+    } @else {
+      Tempo
+    }
+  </button>
+}
+  </header>
+
+  <div class="barra" role="progressbar" [attr.aria-valuenow]="progresso" aria-valuemin="0" aria-valuemax="100">
+    <i [style.width.%]="progresso"></i>
+  </div>
+
+  @if (carregando) {
+    <p class="aviso" aria-live="polite">Gerando seus desafios...</p>
+  } @else if (erro) {
+    <div class="aviso">
+      <p>{{ erro }}</p>
+      <button type="button" class="cta" (click)="carregar()">Tentar de novo</button>
+    </div>
+  } @else if (fim) {
+    <section class="cartao centro">
+      <h1>Sessão concluída</h1>
+      <p>Você acertou {{ acertos }} de {{ total }}.</p>
+      <p class="m">{{ pontos }} pontos · {{ tempoFormatado }}</p>
+      <button type="button" class="cta" (click)="verUniverso()">Ver no universo</button>
+      <button type="button" class="sec" (click)="irParaDesafios()">Voltar aos desafios</button>
+    </section>
+  } @else if (atual) {
+    @switch (atual.tipo) {
+      @case ('ordenar') {
+        <app-ordenar-codigo [desafio]="atual" (concluido)="aoConcluir($event)" />
+      }
+      @case ('bug') {
+      <app-cacar-bug [desafio]="atual" [ultimo]="ultimo" (concluido)="aoConcluir($event)" />
+      }
+      @case ('central-investigacao') {
+        <app-central-investigacao [desafio]="atual" (concluido)="aoConcluir($event)" />
+      }
+      @default {
+        <app-questao-opcoes [desafio]="atual" (concluido)="aoConcluir($event)" />
+      }
+    }
+  }
+</div>
+
+@if (confirmandoSaida) {
+  <div class="fundo">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-saida">
+      <h2 id="titulo-saida">Sair dos desafios?</h2>
+      <p>Seu progresso nesta sessão será perdido.</p>
+      <div class="acoes">
+        <button type="button" class="sec" (click)="cancelarSaida()">Continuar</button>
+        <button type="button" class="cta" (click)="irParaDesafios()">Sair</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (qtdErradas > 0) {
+    <button type="button" class="btn-retry" (click)="refazerErradas()">
+      🔄 Refazer as {{ qtdErradas }} que errei
+    </button>
+}

@@ -1,0 +1,161 @@
+<section class="tela">
+    @if (carregando) {
+    <div class="fim">
+        <p class="suave">Preparando seus desafios sobre "{{ assunto }}"...</p>
+    </div>
+    }
+
+    @if (erro) {
+    <div class="fim">
+        <p class="suave">{{ erro }}</p>
+        <button type="button" class="primario" (click)="carregar()">Tentar de novo</button>
+        <button type="button" class="secundario" (click)="irParaDesafios()">Voltar</button>
+    </div>
+    }
+    @if (!carregando && !erro && desafios.length) {
+        <header class="topo">
+            <button type="button" class="icone" (click)="sair()" aria-label="Sair do desafio">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        </button>
+
+        <div class="trilha">
+        <span class="trilha-nome">{{ trilha }}</span>
+        <span class="passo">Desafio {{ fase === 'fim' ? total : indice + 1 }} de {{ total }}</span>
+        </div>
+
+        <span class="nivel" [attr.data-nivel]="atual.dificuldade">{{ rotuloNivel[atual.dificuldade] }}</span>
+
+        <button type="button" class="icone" (click)="ajudaAberta = !ajudaAberta"
+                [attr.aria-expanded]="ajudaAberta" aria-label="Como funciona">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+
+        <div class="barra" role="progressbar" aria-label="Progresso do desafio"
+            aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progresso">
+        <div class="barra-cheia" [style.width.%]="progresso"></div>
+        </div>
+    </header>
+
+    @if (ajudaAberta) {
+        <p class="ajuda">Escolha uma alternativa, confirme e leia a explicação. Use as setas do teclado para navegar entre as opções.</p>
+    }
+
+    @if (fase !== 'fim') {
+        <div class="corpo">
+        <main class="principal">
+            <p class="eyebrow">{{ atual.titulo }}</p>
+            <h1 id="pergunta">{{ atual.pergunta }}</h1>
+            @if (atual.tipo === 'complete' && atual.codigo) {
+                <div class="codigo">
+                    @for (linha of linhas; track $index) {
+                    <div class="linha">
+                        <span class="num">{{ $index + 1 }}</span>
+                        @if (linha.includes('______')) {
+                        <span class="t">{{ linha.split('______')[0] }}</span><span class="lacuna" [class.cheia]="selecionada !== null">{{ preenchimento }}</span><span class="t">{{ linha.split('______')[1] }}</span>
+                        } @else {
+                        <span class="t">{{ linha }}</span>
+                        }
+                    </div>
+                    }
+                </div>
+}
+
+            <div class="alternativas" role="radiogroup" aria-labelledby="pergunta">
+            @for (op of atual.opcoes ?? []; track $index) {
+                <button #opcao type="button" role="radio" class="alt"
+                        [class.sel]="selecionada === $index && fase === 'pergunta'"
+                        [class.certa]="fase === 'feedback' && $index === atual.correta"
+                        [class.errada]="fase === 'feedback' && selecionada === $index && $index !== atual.correta"
+                        [attr.aria-checked]="selecionada === $index"
+                        [attr.tabindex]="(selecionada === $index || (selecionada === null && $index === 0)) ? 0 : -1"
+                        [disabled]="fase === 'feedback'"
+                        (click)="selecionar($index)"
+                        (keydown)="mover($event, $index)">
+                <span class="letra">{{ letras[$index] }}</span>
+                <span class="texto">{{ op }}</span>
+                @if (fase === 'feedback' && $index === atual.correta) {
+                    <svg class="ico marca" viewBox="0 0 24 24" aria-label="Resposta correta"><path d="M20 6 9 17l-5-5"/></svg>
+                }
+                @if (fase === 'feedback' && selecionada === $index && $index !== atual.correta) {
+                    <svg class="ico marca" viewBox="0 0 24 24" aria-label="Sua resposta"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                }
+                </button>
+            }
+            </div>
+
+            @if (fase === 'pergunta') {
+            <div class="acoes">
+                <button type="button" class="secundario" (click)="pedirDica()">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                Preciso de uma pista
+                </button>
+                <button type="button" class="primario" [disabled]="selecionada === null" (click)="confirmar()">
+                Confirmar resposta
+                </button>
+            </div>
+            } @else {
+            <div class="feedback" [class.ok]="acertou" role="status" aria-live="polite">
+                <h2>{{ acertou ? 'Isso mesmo!' : 'Quase lá.' }}</h2>
+                <p>{{ atual.explicacao }}</p>
+                @if (acertou || revisando) {
+                <pre class="exemplo"><code>{{ atual.exemplo }}</code></pre>
+                } @else {
+                <button type="button" class="link" (click)="revisando = true">Revisar o conceito com um exemplo</button>
+                }
+            </div>
+            <div class="acoes">
+                <button type="button" class="primario" (click)="proximo()">
+                {{ ultimo ? 'Ver resultado' : 'Próximo desafio' }}
+                </button>
+            </div>
+            }
+        </main>
+
+        <aside class="contexto">
+            <div class="pista" [class.aberta]="dicaAberta">
+            <p class="pista-titulo">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                Pista
+            </p>
+            @if (dicaAberta) {
+                <p class="pista-texto">{{ atual.dica }}</p>
+            } @else {
+                <p class="pista-texto suave">Se travar, peça uma pista. Ela não entrega a resposta.</p>
+            }
+            </div>
+
+            <div class="foca">
+            <div class="avatar" aria-hidden="true">F</div>
+            <p>{{ mensagemFoca }}</p>
+            </div>
+        </aside>
+        </div>
+    } @else {
+        <div class="fim">
+        <h1>Você acertou {{ acertos }} de {{ total }}</h1>
+        <p class="suave">Continue praticando para fixar os conceitos de {{ trilha }}.</p>
+        <button type="button" class="primario" (click)="irParaDesafios()">Voltar aos desafios</button>
+        </div>
+    }
+
+    @if (confirmandoSaida) {
+        <div class="fundo" (click)="cancelarSaida()">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-saida"
+            (click)="$event.stopPropagation()" (keydown.escape)="cancelarSaida()">
+            <h2 id="titulo-saida">Sair do desafio?</h2>
+            <p>Seu progresso nesta sessão será perdido.</p>
+            <div class="acoes">
+            <button type="button" class="secundario" (click)="cancelarSaida()" autofocus>Continuar</button>
+            <button type="button" class="primario" (click)="irParaDesafios()">Sair</button>
+            </div>
+        </div>
+        </div>
+    }
+    @if (proxima) {
+    <button type="button" class="cta" (click)="irParaProxima()">
+    Continuar: {{ proxima.rotulo }}
+    </button>
+    }
+    <button type="button" class="sec" (click)="irParaDesafios()">Voltar aos desafios</button>
+    }
+</section>

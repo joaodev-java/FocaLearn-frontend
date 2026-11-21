@@ -1,0 +1,76 @@
+@if (carregando) {
+  <p class="status">Preparando seus desafios sobre "{{ assunto }}"...</p>
+}
+
+@if (erro) {
+  <p class="erro">{{ erro }}</p>
+  <button class="btn" (click)="carregar()">Tentar de novo</button>
+}
+
+@if (!carregando && !erro && desafios.length && !finalizado) {
+  <div class="tela">
+    <header class="topo">
+      <button class="voltar" (click)="voltar()" aria-label="Voltar">←</button>
+      <span class="titulo">Complete</span>
+      <div class="barra"><div class="barra-cheia" [style.width.%]="progresso"></div></div>
+      <span class="contador">{{ indice + 1 }}/{{ desafios.length }}</span>
+    </header>
+
+    <span class="nivel" [class]="'nivel ' + atual.nivel">
+      {{ atual.nivel === 'facil' ? 'Fácil' : atual.nivel === 'medio' ? 'Médio' : 'Difícil' }}
+    </span>
+
+    <h2>{{ atual.enunciado }}</h2>
+
+    <div class="codigo">
+      @for (linha of linhas; track $index) {
+        <div class="linha">
+          <span class="num">{{ $index + 1 }}</span>
+          @if (linha.includes('______')) {
+            <span class="t">{{ linha.split('______')[0] }}</span><span class="lacuna" [class.cheia]="selecionada !== null">{{ preenchimento }}</span><span class="t">{{ linha.split('______')[1] }}</span>
+          } @else {
+            <span class="t">{{ linha }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="opcoes">
+      @for (op of atual.opcoes; track $index) {
+        <button
+          class="opcao"
+          [class.sel]="selecionada === $index && !verificado"
+          [class.certa]="verificado && $index === atual.correta"
+          [class.errada]="verificado && selecionada === $index && $index !== atual.correta"
+          (click)="selecionar($index)"
+        >{{ op }}</button>
+      }
+    </div>
+
+    @if (aviso) { <p class="erro">{{ aviso }}</p> }
+
+    @if (verificado) {
+      <p class="feedback" [class.ok]="acertou">
+        {{ acertou ? 'Correto!' : 'Não foi dessa vez.' }} {{ atual.explicacao }}
+      </p>
+      <button class="btn" (click)="proximo()">
+        {{ indice + 1 >= desafios.length ? 'Ver resultado' : 'Próximo' }}
+      </button>
+    } @else {
+      <button class="btn" (click)="verificar()">Verificar</button>
+    }
+  </div>
+}
+
+@if (finalizado) {
+  <div class="tela fim">
+    <h2>Você acertou {{ acertos }} de {{ desafios.length }}</h2>
+    <button class="btn" (click)="voltar()">Voltar aos desafios</button>
+  </div>
+}
+
+@if (proxima) {
+  <button type="button" class="cta" (click)="irParaProxima()">
+    Continuar: {{ proxima.rotulo }}
+  </button>
+}

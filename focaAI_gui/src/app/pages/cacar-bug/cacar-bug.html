@@ -1,0 +1,67 @@
+<section class="cartao">
+  <h1>{{ d.titulo }}</h1>
+  @if (instrucao) { <p class="m">{{ instrucao }}</p> }
+
+  <div class="cd" role="group" aria-label="Código">
+    @for (l of exibidas; track $index; let i = $index) {
+      @if (fase === 'linha') {
+        <button type="button" class="l" [class.s]="linhaEscolhida === i"
+          [attr.aria-pressed]="linhaEscolhida === i" (click)="escolherLinha(i)"><i>{{ i + 1 }}</i>{{ l }}</button>
+      } @else {
+        <div class="l"
+          [class.e]="i === linhaBug && !(fase === 'feedback' && acertou)"
+          [class.ok]="i === linhaBug && fase === 'feedback' && acertou"
+          [class.x]="fase === 'feedback' && !acertouLinha && i === linhaEscolhida"><i>{{ i + 1 }}</i>{{ l }}</div>
+      }
+    }
+  </div>
+
+  @if (fase !== 'linha' && acertouLinha) {
+    <div role="radiogroup" [attr.aria-label]="'Correção da linha ' + (linhaBug + 1)">
+      @for (o of opcoes; track $index) {
+        <button type="button" role="radio" class="o"
+          [attr.aria-checked]="opcaoEscolhida === $index"
+          [class.s]="fase === 'correcao' && opcaoEscolhida === $index"
+          [class.certa]="fase === 'feedback' && o.correta"
+          [class.errada]="fase === 'feedback' && opcaoEscolhida === $index && !o.correta"
+          [disabled]="fase === 'feedback'" (click)="escolherOpcao($index)">
+          <span class="letra">{{ letras[$index] }}</span>{{ o.texto }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (dicaAberta && d.dica) { <p class="dica"><strong>Dica:</strong> {{ d.dica }}</p> }
+
+  @if (fase !== 'feedback') {
+    <div class="acoes">
+      @if (d.dica) {
+        <button type="button" class="sec" (click)="dicaAberta = true" [disabled]="dicaAberta">Pedir dica</button>
+      }
+      @if (fase === 'linha') {
+        <button type="button" class="cta" (click)="confirmarLinha()" [disabled]="linhaEscolhida === null">Confirmar linha</button>
+      } @else {
+        <button type="button" class="cta" (click)="verificar()" [disabled]="opcaoEscolhida === null">Verificar</button>
+      }
+    </div>
+  }
+
+  <div aria-live="polite">
+    @if (fase === 'feedback') {
+      <div class="feedback" [class.ok]="acertou">
+        <strong>{{ acertou ? 'Correto!' : 'Ainda não.' }}</strong>
+        @if (!acertouLinha) {
+          <p>O erro estava na linha {{ linhaBug + 1 }}.</p>
+        }
+        @if (!acertou) {
+          <p class="mudo">Correção:</p>
+          <pre class="gabarito">{{ gabarito }}</pre>
+        }
+        <p>{{ d.explicacao }}</p>
+        <button type="button" class="cta" (click)="continuar()">
+          {{ ultimo ? 'Ver resultado' : 'Próximo desafio' }}
+        </button>
+      </div>
+    }
+  </div>
+</section>
